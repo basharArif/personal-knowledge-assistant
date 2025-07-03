@@ -2,15 +2,26 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+import sqlite3
+import json
+
+from .crypto import encrypt, decrypt
 
 DB_PATH = Path.home() / ".pka" / "knowledge.db"
 
 
-def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
+def init_db(db_path: Path | None = None) -> sqlite3.Connection:
     """Initialize the SQLite database with FTS5 table.
 
+    Args:
+        db_path: Location of the SQLite database.
 
+    Returns:
+        A connection object ready for use.
     """
+    if db_path is None:
+        db_path = DB_PATH
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.execute(
@@ -28,13 +39,22 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
 
 
 def add_document(conn: sqlite3.Connection, path: Path, content: str) -> None:
-
+    """Add or update a document in the database."""
+    enc_content = encrypt(content)
+    cur = conn.execute(
+        "INSERT OR REPLACE INTO documents (path, content) VALUES (?, ?)",
+        (str(path), enc_content),
+    )
+    doc_id = cur.lastrowid
+    conn.execute(
+        "INSERT OR REPLACE INTO doc_index(rowid, content) VALUES (?, ?)",
+        (doc_id, content),
     )
     conn.commit()
 
 
 def search(conn: sqlite3.Connection, query: str, limit: int = 5) -> list[dict[str, str]]:
-
+    """Search indexed documents using FTS5."""
     cur = conn.execute(
         """
         SELECT documents.path, documents.content
@@ -45,4 +65,19 @@ def search(conn: sqlite3.Connection, query: str, limit: int = 5) -> list[dict[st
         """,
         (query, limit),
     )
+    rows = cur.fetchall()
+    return [{"path": row[0], "content": decrypt(row[1])} for row in rows]
 
+
+def export_db(conn: sqlite3.Connection, export_path: Path) -> None:
+    """Export the database contents to ``export_path`` in JSON format."""
+    rows = conn.execute("SELECT path, content FROM documents").fetchall()
+    data = [{"path": row[0], "content": row[1]} for row in rows]
+    export_path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def import_db(conn: sqlite3.Connection, import_path: Path) -> None:
+    """Import data from ``import_path`` which was produced by :func:`export_db`."""
+    records = json.loads(import_path.read_text(encoding="utf-8"))
+    for rec in records:
+        add_document(conn, Path(rec["path"]), decrypt(rec["content"]))

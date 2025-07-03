@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .ingest import ingest_file
 from .query import query_documents
+from .db import export_db, import_db, init_db
 from .llm import ask_llm
 from .summary import summarize_document
 from .qa import answer_question
@@ -52,7 +53,6 @@ def qa(question: str, limit: int, model: str) -> None:
     click.echo(answer_question(question, limit=limit, model=model))
 
 
-
 @cli.command()
 @click.argument("question")
 @click.option("--model", default="llama2", help="LLM model name")
@@ -60,6 +60,24 @@ def ask(question: str, model: str) -> None:
     """Ask the local LLM a question."""
     response = ask_llm(question, model=model)
     click.echo(response)
+
+
+@cli.command(name="export")
+@click.argument("dest", type=click.Path(path_type=Path))
+def export_cmd(dest: Path) -> None:
+    """Export the knowledge base to ``dest`` as JSON."""
+    conn = init_db()
+    export_db(conn, dest)
+    click.echo(f"Exported database to {dest}")
+
+
+@cli.command(name="import")
+@click.argument("src", type=click.Path(exists=True, path_type=Path))
+def import_cmd(src: Path) -> None:
+    """Import knowledge from a JSON file created by ``export``."""
+    conn = init_db()
+    import_db(conn, src)
+    click.echo(f"Imported database from {src}")
 
 
 if __name__ == "__main__":

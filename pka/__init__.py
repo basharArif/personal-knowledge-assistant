@@ -16,5 +16,4 @@ __all__ = [
     "summarize_document",
     "summarize_text",
     "answer_question",
-
 ]

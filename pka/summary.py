@@ -8,12 +8,10 @@ from .llm import ask_llm
 
 
 def summarize_text(text: str, model: str = "llama2") -> str:
-
     prompt = f"Summarize the following text:\n\n{text}"
     return ask_llm(prompt, model=model)
 
 
 def summarize_document(path: Path, model: str = "llama2") -> str:
-
     content = path.read_text(encoding="utf-8")
     return summarize_text(content, model=model)
