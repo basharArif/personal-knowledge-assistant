@@ -7,6 +7,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 from pka.ingest import ingest_file
 from pka.query import query_documents
 from pka import summary, qa, db
+from cryptography.fernet import Fernet
 
 
 def test_ingest_and_search(tmp_path: Path, monkeypatch):
@@ -39,3 +40,23 @@ def test_answer_question(tmp_path: Path, monkeypatch):
     resp = qa.answer_question("hello")
     assert resp == "answer"
     assert "hello world" in captured["prompt"]
+
+
+def test_encrypted_storage(tmp_path: Path, monkeypatch):
+    key = Fernet.generate_key().decode()
+    monkeypatch.setenv("PKA_ENC_KEY", key)
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "enc.db")
+
+    sample_file = tmp_path / "secret.txt"
+    sample_file.write_text("top secret")
+    ingest_file(sample_file)
+
+    conn = db.init_db()
+    raw = conn.execute(
+        "SELECT content FROM documents WHERE path = ?",
+        (str(sample_file),),
+    ).fetchone()[0]
+    assert raw != "top secret"
+
+    result = query_documents("secret")[0]["content"]
+    assert result == "top secret"

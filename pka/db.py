@@ -10,7 +10,7 @@ from .crypto import encrypt, decrypt
 DB_PATH = Path.home() / ".pka" / "knowledge.db"
 
 
-def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
+def init_db(db_path: Path | None = None) -> sqlite3.Connection:
     """Initialize the SQLite database with FTS5 table.
 
     Args:
@@ -19,6 +19,8 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
     Returns:
         A connection object ready for use.
     """
+    if db_path is None:
+        db_path = DB_PATH
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.execute(
