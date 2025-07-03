@@ -1,11 +1,12 @@
 from pathlib import Path
-import sys
+
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from pka.ingest import ingest_file
 from pka.query import query_documents
 from pka import summary, qa, db
+
 
 
 def test_ingest_and_search(tmp_path: Path, monkeypatch):
@@ -38,3 +39,4 @@ def test_answer_question(tmp_path: Path, monkeypatch):
     resp = qa.answer_question("hello")
     assert resp == "answer"
     assert "hello world" in captured["prompt"]
+

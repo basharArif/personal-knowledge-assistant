@@ -52,6 +52,7 @@ def qa(question: str, limit: int, model: str) -> None:
     click.echo(answer_question(question, limit=limit, model=model))
 
 
+
 @cli.command()
 @click.argument("question")
 @click.option("--model", default="llama2", help="LLM model name")

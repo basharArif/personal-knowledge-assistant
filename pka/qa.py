@@ -10,14 +10,7 @@ from .llm import ask_llm
 def answer_question(question: str, limit: int = 3, model: str = "llama2") -> str:
     """Answer a question using the indexed documents.
 
-    Parameters
-    ----------
-    question:
-        Natural language question to answer.
-    limit:
-        Number of relevant documents to retrieve.
-    model:
-        Local LLM model to use.
+
     """
     docs = query_documents(question, limit=limit)
     context_parts = []
