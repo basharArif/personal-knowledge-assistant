@@ -1,6 +1,7 @@
 from pathlib import Path
 import os
 import sys
+from PIL import Image, ImageDraw
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
@@ -82,3 +83,18 @@ def test_encrypted_storage(tmp_path: Path, monkeypatch):
         monkeypatch.delenv("PKA_ENC_KEY")
     else:
         monkeypatch.setenv("PKA_ENC_KEY", key)
+
+
+def test_ingest_image(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+
+    img_path = tmp_path / "img.png"
+    # create simple image with text 'hello'
+    img = Image.new("RGB", (100, 30), color="white")
+    d = ImageDraw.Draw(img)
+    d.text((10, 10), "hello", fill="black")
+    img.save(img_path)
+
+    ingest_file(img_path)
+    results = query_documents("hello")
+    assert results and "hello" in results[0]["content"].lower()

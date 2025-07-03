@@ -54,4 +54,3 @@ def decrypt(token: str) -> str:
         return token
     cipher = Fernet(key)
     return cipher.decrypt(token.encode()).decode()
-

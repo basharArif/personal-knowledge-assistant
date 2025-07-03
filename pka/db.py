@@ -48,9 +48,7 @@ def add_document(conn: sqlite3.Connection, path: Path, content: str) -> None:
     )
     doc_id = cur.lastrowid
     if doc_id == 0:
-        doc_id = conn.execute(
-            "SELECT id FROM documents WHERE path = ?", (str(path),)
-        ).fetchone()[0]
+        doc_id = conn.execute("SELECT id FROM documents WHERE path = ?", (str(path),)).fetchone()[0]
     conn.execute("DELETE FROM doc_index WHERE rowid = ?", (doc_id,))
     conn.execute(
         "INSERT INTO doc_index(rowid, content) VALUES (?, ?)",
@@ -80,10 +78,7 @@ def search(conn: sqlite3.Connection, query: str, limit: int = 5) -> list[dict[st
         """,
         (query, limit),
     )
-    return [
-        {"path": row[0], "content": crypto.decrypt(row[1])}
-        for row in cur.fetchall()
-    ]
+    return [{"path": row[0], "content": crypto.decrypt(row[1])} for row in cur.fetchall()]
 
 
 def export_db(conn: sqlite3.Connection, dest: Path) -> None:
@@ -94,10 +89,7 @@ def export_db(conn: sqlite3.Connection, dest: Path) -> None:
         dest: Path to the output JSON file.
     """
     cur = conn.execute("SELECT path, content FROM documents")
-    docs = [
-        {"path": row[0], "content": crypto.decrypt(row[1])}
-        for row in cur.fetchall()
-    ]
+    docs = [{"path": row[0], "content": crypto.decrypt(row[1])} for row in cur.fetchall()]
     dest.write_text(json.dumps(docs, ensure_ascii=False, indent=2))
 
 
