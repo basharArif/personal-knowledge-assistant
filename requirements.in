@@ -1,4 +1,5 @@
 click
 requests
 types-requests
+cryptography
 

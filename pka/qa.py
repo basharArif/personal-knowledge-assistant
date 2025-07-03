@@ -8,10 +8,7 @@ from .llm import ask_llm
 
 
 def answer_question(question: str, limit: int = 3, model: str = "llama2") -> str:
-    """Answer a question using the indexed documents.
-
-
-    """
+    """Answer a question using the indexed documents."""
     docs = query_documents(question, limit=limit)
     context_parts = []
     for idx, doc in enumerate(docs, 1):

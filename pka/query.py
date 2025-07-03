@@ -6,6 +6,5 @@ from .db import init_db, search
 
 
 def query_documents(query: str, limit: int = 5) -> list[dict[str, str]]:
-
     conn = init_db()
     return search(conn, query, limit)
