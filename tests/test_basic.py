@@ -60,3 +60,22 @@ def test_encrypted_storage(tmp_path: Path, monkeypatch):
 
     result = query_documents("secret")[0]["content"]
     assert result == "top secret"
+
+
+def test_export_import(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "db.sqlite")
+    sample_file = tmp_path / "sample.txt"
+    sample_file.write_text("data")
+    ingest_file(sample_file)
+
+    export_path = tmp_path / "export.json"
+    conn = db.init_db()
+    db.export_db(conn, export_path)
+
+    # start new db
+    new_db = tmp_path / "new.sqlite"
+    monkeypatch.setattr(db, "DB_PATH", new_db)
+    conn2 = db.init_db()
+    db.import_db(conn2, export_path)
+    results = query_documents("data")
+    assert results[0]["content"] == "data"

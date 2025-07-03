@@ -6,4 +6,5 @@
 - Database layer now supports optional encryption and full-text search
 - Fixed ingestion workflow and added dependency management
 - Added encryption test coverage and `PKA_ENC_KEY` environment variable
+- Added CLI commands to export and import the knowledge base
 

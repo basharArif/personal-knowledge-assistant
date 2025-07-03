@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import sqlite3
+import json
 
 from .crypto import encrypt, decrypt
 
@@ -66,3 +67,17 @@ def search(conn: sqlite3.Connection, query: str, limit: int = 5) -> list[dict[st
     )
     rows = cur.fetchall()
     return [{"path": row[0], "content": decrypt(row[1])} for row in rows]
+
+
+def export_db(conn: sqlite3.Connection, export_path: Path) -> None:
+    """Export the database contents to ``export_path`` in JSON format."""
+    rows = conn.execute("SELECT path, content FROM documents").fetchall()
+    data = [{"path": row[0], "content": row[1]} for row in rows]
+    export_path.write_text(json.dumps(data), encoding="utf-8")
+
+
+def import_db(conn: sqlite3.Connection, import_path: Path) -> None:
+    """Import data from ``import_path`` which was produced by :func:`export_db`."""
+    records = json.loads(import_path.read_text(encoding="utf-8"))
+    for rec in records:
+        add_document(conn, Path(rec["path"]), decrypt(rec["content"]))
