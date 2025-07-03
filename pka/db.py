@@ -34,15 +34,34 @@ def init_db(db_path: Path = DB_PATH) -> sqlite3.Connection:
 
 def add_document(conn: sqlite3.Connection, path: Path, content: str) -> None:
     """Insert a document and index its content."""
-    conn.execute(
+    cur = conn.execute(
         "INSERT OR REPLACE INTO documents (path, content) VALUES (?, ?)",
         (str(path), content),
     )
-    conn.execute("INSERT INTO doc_index (content) VALUES (?)", (content,))
+    doc_id = cur.lastrowid
+    if doc_id == 0:
+        doc_id = conn.execute(
+            "SELECT id FROM documents WHERE path = ?", (str(path),)
+        ).fetchone()[0]
+    conn.execute("DELETE FROM doc_index WHERE rowid = ?", (doc_id,))
+    conn.execute(
+        "INSERT INTO doc_index(rowid, content) VALUES (?, ?)", (doc_id, content)
+    )
     conn.commit()
 
 
-def search(conn: sqlite3.Connection, query: str, limit: int = 5) -> list[str]:
+def search(conn: sqlite3.Connection, query: str, limit: int = 5) -> list[dict[str, str]]:
     """Search documents using full-text search."""
-    cur = conn.execute("SELECT content FROM doc_index WHERE doc_index MATCH ? LIMIT ?", (query, limit))
-    return [row[0] for row in cur.fetchall()]
+    cur = conn.execute(
+        """
+        SELECT documents.path, documents.content
+        FROM doc_index
+        JOIN documents ON doc_index.rowid = documents.id
+        WHERE doc_index MATCH ?
+        LIMIT ?
+        """,
+        (query, limit),
+    )
+    return [
+        {"path": row[0], "content": row[1]} for row in cur.fetchall()
+    ]
