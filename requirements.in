@@ -1,0 +1,5 @@
+click
+requests
+types-requests
+cryptography
+PyPDF2
