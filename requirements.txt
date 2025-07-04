@@ -31,11 +31,16 @@ markupsafe==3.0.2
     #   flask
     #   jinja2
     #   werkzeug
+
 pillow==11.3.0
-    # via -r requirements.in
+    # via
+    #   -r requirements.in
+    #   pytesseract
 pycparser==2.22
     # via cffi
 pypdf2==3.0.1
+    # via -r requirements.in
+pytesseract==0.3.13
     # via -r requirements.in
 requests==2.32.4
     # via -r requirements.in
