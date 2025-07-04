@@ -1,10 +1,13 @@
-import os
+"""Encryption helpers."""
+
 from cryptography.fernet import Fernet
 
+from . import config
 
-def get_key():
-    """Get the encryption key from the environment variable."""
-    return os.environ.get("PKA_ENC_KEY")
+
+def get_key() -> str | None:
+    """Return the encryption key if configured."""
+    return config.get_encryption_key()
 
 
 def encrypt(content: str) -> str:

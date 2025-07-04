@@ -1,6 +1,8 @@
 click
 requests
-types-requests
+types - requests
 cryptography
 PyPDF2
 Pillow
+python - dotenv
+pytesseract

@@ -2,7 +2,8 @@ from unittest.mock import patch, MagicMock
 import pytest
 import requests
 
-from pka.llm import ask_llm, OLLAMA_URL
+from pka.llm import ask_llm
+from pka import config
 from pka.exceptions import PKALLMError
 
 
@@ -19,9 +20,7 @@ def test_ask_llm_success(mock_post):
     response = ask_llm(prompt, model)
 
     mock_post.assert_called_once_with(
-        OLLAMA_URL,
-        json={"model": model, "prompt": prompt, "stream": False},
-        timeout=60
+        config.get_ollama_url(), json={"model": model, "prompt": prompt, "stream": False}, timeout=60
     )
     assert response == "This is the LLM response."
 
@@ -31,9 +30,7 @@ def test_ask_llm_http_error(mock_post):
     """Test LLM response with HTTP error."""
     mock_response = MagicMock()
     mock_response.status_code = 404
-    mock_response.raise_for_status.side_effect = requests.exceptions.HTTPError(
-        "404 Client Error: Not Found for url"
-    )
+    mock_response.raise_for_status.side_effect = requests.exceptions.HTTPError("404 Client Error: Not Found for url")
     mock_post.return_value = mock_response
 
     prompt = "Invalid request"
@@ -70,9 +67,7 @@ def test_ask_llm_missing_response_key(mock_post):
 @patch("requests.post")
 def test_ask_llm_connection_error(mock_post):
     """Test LLM response with connection error."""
-    mock_post.side_effect = requests.exceptions.ConnectionError(
-        "Connection refused"
-    )
+    mock_post.side_effect = requests.exceptions.ConnectionError("Connection refused")
 
     prompt = "Connection error test"
     with pytest.raises(PKALLMError, match="Failed to communicate with LLM"):

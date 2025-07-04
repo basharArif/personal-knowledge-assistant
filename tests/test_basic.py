@@ -5,7 +5,7 @@ from cryptography.fernet import Fernet
 
 from pka.ingest import ingest_file
 from pka.query import query_documents
-from pka import summary, qa, db
+from pka import summary, qa, db, config
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 
@@ -13,23 +13,21 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 def test_ingest_and_search(tmp_path: Path, monkeypatch):
     sample_file = tmp_path / "sample.txt"
     sample_file.write_text("hello world")
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+    monkeypatch.setattr(config, "get_db_path", lambda: tmp_path / "test.db")
     ingest_file(sample_file)
     results = query_documents("hello")
     assert "hello world" in results[0]["content"]
 
 
 def test_summarize(monkeypatch):
-    monkeypatch.setattr(
-        summary, "ask_llm", lambda prompt, model="llama2": "sum"
-    )
+    monkeypatch.setattr(summary, "ask_llm", lambda prompt, model="llama2": "sum")
     assert summary.summarize_text("text") == "sum"
 
 
 def test_answer_question(tmp_path: Path, monkeypatch):
     sample_file = tmp_path / "sample.txt"
     sample_file.write_text("hello world")
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
+    monkeypatch.setattr(config, "get_db_path", lambda: tmp_path / "test.db")
     ingest_file(sample_file)
 
     captured = {}
@@ -47,7 +45,7 @@ def test_answer_question(tmp_path: Path, monkeypatch):
 def test_encrypted_storage(tmp_path: Path, monkeypatch):
     key = Fernet.generate_key().decode()
     monkeypatch.setenv("PKA_ENC_KEY", key)
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "enc.db")
+    monkeypatch.setattr(config, "get_db_path", lambda: tmp_path / "enc.db")
 
     sample_file = tmp_path / "secret.txt"
     sample_file.write_text("top secret")
@@ -65,7 +63,7 @@ def test_encrypted_storage(tmp_path: Path, monkeypatch):
 
 
 def test_export_import(tmp_path: Path, monkeypatch):
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "db.sqlite")
+    monkeypatch.setattr(config, "get_db_path", lambda: tmp_path / "db.sqlite")
     sample_file = tmp_path / "sample.txt"
     sample_file.write_text("data")
     ingest_file(sample_file)
@@ -76,7 +74,7 @@ def test_export_import(tmp_path: Path, monkeypatch):
 
     # start new db
     new_db = tmp_path / "new.sqlite"
-    monkeypatch.setattr(db, "DB_PATH", new_db)
+    monkeypatch.setattr(config, "get_db_path", lambda: new_db)
     conn2 = db.init_db()
     db.import_db(conn2, export_path)
     results = query_documents("data")
