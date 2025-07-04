@@ -8,4 +8,5 @@
 - Added encryption test coverage and `PKA_ENC_KEY` environment variable
 - Added CLI commands to export and import the knowledge base
 - Image ingestion now uses OCR for text extraction from images
+- Lowered required Python version to 3.11
 
