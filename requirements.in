@@ -4,3 +4,5 @@ types-requests
 cryptography
 PyPDF2
 Pillow
+pytesseract
+Flask
