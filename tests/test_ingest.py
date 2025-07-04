@@ -15,7 +15,7 @@ def test_ingest_file_success(mock_get_file_content, mock_add_document, mock_init
     mock_init_db.return_value = mock_conn
 
     mock_path = MagicMock(spec=Path)
-    mock_path.__str__.return_value = "test/path/to/file.txt"
+    mock_path.__str__.return_value = "test/path/to/file.txt"  # type: ignore[attr-defined]
     mock_get_file_content.return_value = "test content"
 
     ingest_file(mock_path)
@@ -34,7 +34,7 @@ def test_ingest_file_empty_content(mock_get_file_content, mock_add_document, moc
     mock_init_db.return_value = mock_conn
 
     mock_path = MagicMock(spec=Path)
-    mock_path.__str__.return_value = "test/path/to/empty.txt"
+    mock_path.__str__.return_value = "test/path/to/empty.txt"  # type: ignore[attr-defined]
     mock_get_file_content.return_value = ""
 
     ingest_file(mock_path)
@@ -53,7 +53,7 @@ def test_ingest_file_read_error(mock_get_file_content, mock_add_document, mock_i
     mock_init_db.return_value = mock_conn
 
     mock_path = MagicMock(spec=Path)
-    mock_path.__str__.return_value = "test/path/to/nonexistent.txt"
+    mock_path.__str__.return_value = "test/path/to/nonexistent.txt"  # type: ignore[attr-defined]
     mock_get_file_content.side_effect = PKAFileError("Failed to read file: File not found")
 
     with pytest.raises(PKAFileError, match="Failed to read file: File not found"):
@@ -70,7 +70,7 @@ def test_ingest_file_read_error(mock_get_file_content, mock_add_document, mock_i
 def test_ingest_file_db_init_error(mock_get_file_content, mock_add_document, mock_init_db):
     """Test ingestion when database initialization fails."""
     mock_path = MagicMock(spec=Path)
-    mock_path.__str__.return_value = "test/path/to/file.txt"
+    mock_path.__str__.return_value = "test/path/to/file.txt"  # type: ignore[attr-defined]
 
     with pytest.raises(PKADatabaseError, match="DB init error"):
         ingest_file(mock_path)
@@ -89,7 +89,7 @@ def test_ingest_file_add_doc_error(mock_get_file_content, mock_add_document, moc
     mock_init_db.return_value = mock_conn
 
     mock_path = MagicMock(spec=Path)
-    mock_path.__str__.return_value = "test/path/to/file.txt"
+    mock_path.__str__.return_value = "test/path/to/file.txt"  # type: ignore[attr-defined]
     mock_get_file_content.return_value = "test content"
 
     with pytest.raises(PKADatabaseError, match="Add doc error"):
@@ -110,7 +110,7 @@ def test_ingest_pdf_success(mock_pdf_reader, mock_get_file_content, mock_add_doc
 
     mock_path = MagicMock(spec=Path)
     mock_path.suffix = ".pdf"
-    mock_path.__str__.return_value = "test/path/to/document.pdf"
+    mock_path.__str__.return_value = "test/path/to/document.pdf"  # type: ignore[attr-defined]
 
     mock_reader_instance = MagicMock()
     mock_pdf_reader.return_value = mock_reader_instance
@@ -137,7 +137,7 @@ def test_ingest_pdf_read_error(mock_pdf_reader, mock_get_file_content, mock_add_
 
     mock_path = MagicMock(spec=Path)
     mock_path.suffix = ".pdf"
-    mock_path.__str__.return_value = "test/path/to/bad.pdf"
+    mock_path.__str__.return_value = "test/path/to/bad.pdf"  # type: ignore[attr-defined]
 
     mock_get_file_content.side_effect = PKAFileError("Failed to read PDF file test/path/to/bad.pdf: PDF read error")
 
@@ -160,7 +160,7 @@ def test_ingest_image_success(mock_image_open, mock_get_file_content, mock_add_d
     mock_path = MagicMock(spec=Path)
     mock_path.suffix = ".png"
     mock_path.name = "image.png"
-    mock_path.__str__.return_value = "test/path/to/image.png"
+    mock_path.__str__.return_value = "test/path/to/image.png"  # type: ignore[attr-defined]
 
     mock_image_instance = MagicMock()
     mock_image_open.return_value.__enter__.return_value = mock_image_instance
@@ -188,7 +188,7 @@ def test_ingest_image_read_error(mock_image_open, mock_get_file_content, mock_ad
 
     mock_path = MagicMock(spec=Path)
     mock_path.suffix = ".jpg"
-    mock_path.__str__.return_value = "test/path/to/bad.jpg"
+    mock_path.__str__.return_value = "test/path/to/bad.jpg"  # type: ignore[attr-defined]
 
     mock_get_file_content.side_effect = PKAFileError("Failed to read image file test/path/to/bad.jpg: Image open error")
 
