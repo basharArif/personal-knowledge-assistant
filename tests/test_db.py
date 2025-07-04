@@ -23,13 +23,9 @@ class TestDatabaseFunctions:
         """Test database initialization."""
         # init_db is called in setup_method, so just verify tables exist
         cursor = self.conn.cursor()
-        cursor.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='documents';"
-        )
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='documents';")
         assert cursor.fetchone() is not None
-        cursor.execute(
-            "SELECT name FROM sqlite_master WHERE type='table' AND name='doc_index';"
-        )
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='doc_index';")
         assert cursor.fetchone() is not None
 
     def test_add_document(self, mock_encrypt, mock_decrypt):
@@ -65,7 +61,9 @@ class TestDatabaseFunctions:
         results = search(self.conn, "banana")
         assert len(results) == 2
         assert {"path": "doc1.txt", "content": "apple banana orange"} in results
-        assert {"path": "doc2.txt", "content": "banana grape pineapple"} in results
+        assert {
+            "path": "doc2.txt", "content": "banana grape pineapple"
+        } in results
 
         results = search(self.conn, "kiwi", limit=1)
         assert len(results) == 1
@@ -86,13 +84,20 @@ class TestDatabaseFunctions:
             {"path": "export_doc1.txt", "content": "encrypted_content1"},
             {"path": "export_doc2.txt", "content": "encrypted_content2"},
         ]
-        assert json.loads(export_path.read_text(encoding="utf-8")) == expected_data
+        assert json.loads(
+            export_path.read_text(encoding="utf-8")) == expected_data
 
     def test_import_db(self, mock_encrypt, mock_decrypt, tmp_path):
         """Test importing data into the database."""
         import_data = [
-            {"path": "import_doc1.txt", "content": "encrypted_imported content1"},
-            {"path": "import_doc2.txt", "content": "encrypted_imported content2"},
+            {
+                "path": "import_doc1.txt",
+                "content": "encrypted_imported content1"
+            },
+            {
+                "path": "import_doc2.txt",
+                "content": "encrypted_imported content2"
+            },
         ]
         import_path = tmp_path / "import.json"
         import_path.write_text(json.dumps(import_data), encoding="utf-8")

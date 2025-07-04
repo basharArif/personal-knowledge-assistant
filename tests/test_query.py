@@ -57,12 +57,12 @@ def test_query_documents_default_limit(mock_search, mock_init_db):
     mock_search.assert_called_once_with(mock_conn, query, 5)
 
 
-@patch("pka.query.init_db", side_effect=PKADatabaseError("DB connection error"))
+@patch("pka.query.init_db", side_effect=PKADatabaseError("DB error"))
 @patch("pka.query.search")
 def test_query_documents_db_error(mock_search, mock_init_db):
     """Test query when database initialization fails."""
     query = "error query"
-    with pytest.raises(PKADatabaseError, match="DB connection error"):
+    with pytest.raises(PKADatabaseError, match="DB error"):
         query_documents(query)
 
     mock_init_db.assert_called_once_with()

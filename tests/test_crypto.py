@@ -7,12 +7,12 @@ from pka.crypto import get_key, encrypt, decrypt
 
 @patch.dict(os.environ, {"PKA_ENC_KEY": "test_key"})
 def test_get_key_when_set():
-    """Test that the encryption key is returned when the environment variable is set."""
+    """Test that the encryption key is returned when the env var is set."""
     assert get_key() == "test_key"
 
 
 def test_get_key_when_not_set():
-    """Test that None is returned when the encryption key environment variable is not set."""
+    """Test that None is returned when the env var is not set."""
     if "PKA_ENC_KEY" in os.environ:
         del os.environ["PKA_ENC_KEY"]
     assert get_key() is None
@@ -60,7 +60,7 @@ def test_decrypt_when_key_not_set():
 
 @patch.dict(os.environ, {"PKA_ENC_KEY": FERNET_KEY})
 def test_encrypt_decrypt_roundtrip():
-    """Test that content remains the same after an encrypt-decrypt roundtrip."""
+    """Test an encrypt-decrypt roundtrip."""
     original_content = "This is a roundtrip test!"
     encrypted = encrypt(original_content)
     decrypted = decrypt(encrypted)

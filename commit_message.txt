@@ -1,9 +1,0 @@
-feat: Prepare for next session and document current state
-
-- All pytest failures resolved.
-- Ruff linting issues resolved.
-- Flake8 issues remain (line length, blank lines, newlines).
-- Bandit warnings for assert_used in tests are noted.
-- Implemented PDF and basic image ingestion.
-- Improved error handling and logging across pka modules.
-- Updated test files to reflect changes and new ingestion types.

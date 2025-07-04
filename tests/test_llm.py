@@ -32,7 +32,7 @@ def test_ask_llm_http_error(mock_post):
     mock_response = MagicMock()
     mock_response.status_code = 404
     mock_response.raise_for_status.side_effect = requests.exceptions.HTTPError(
-        "404 Client Error: Not Found for url: http://localhost:11434/api/generate"
+        "404 Client Error: Not Found for url"
     )
     mock_post.return_value = mock_response
 

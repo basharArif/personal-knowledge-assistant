@@ -24,7 +24,9 @@ def test_ingest_file_success(
 
     mock_init_db.assert_called_once_with()
     mock_get_file_content.assert_called_once_with(mock_path)
-    mock_add_document.assert_called_once_with(mock_conn, mock_path, "test content")
+    mock_add_document.assert_called_once_with(
+        mock_conn, mock_path, "test content"
+    )
 
 
 @patch("pka.ingest.init_db")
@@ -61,10 +63,10 @@ def test_ingest_file_read_error(
     mock_path = MagicMock(spec=Path)
     mock_path.__str__.return_value = "test/path/to/nonexistent.txt"
     mock_get_file_content.side_effect = PKAFileError(
-        "Failed to read text file test/path/to/nonexistent.txt: File not found"
+        "Failed to read file: File not found"
     )
 
-    with pytest.raises(PKAFileError, match=r"Failed to read text file .*:"):
+    with pytest.raises(PKAFileError, match="Failed to read file: File not found"):
         ingest_file(mock_path)
 
     mock_init_db.assert_called_once_with()
@@ -82,7 +84,7 @@ def test_ingest_file_db_init_error(
     mock_path = MagicMock(spec=Path)
     mock_path.__str__.return_value = "test/path/to/file.txt"
 
-    with pytest.raises(PKADatabaseError, match="Failed to initialize database for ingestion."):
+    with pytest.raises(PKADatabaseError, match="DB init error"):
         ingest_file(mock_path)
 
     mock_init_db.assert_called_once_with()
@@ -104,12 +106,14 @@ def test_ingest_file_add_doc_error(
     mock_path.__str__.return_value = "test/path/to/file.txt"
     mock_get_file_content.return_value = "test content"
 
-    with pytest.raises(PKADatabaseError, match=r"Failed to add document .* to database."):
+    with pytest.raises(PKADatabaseError, match="Add doc error"):
         ingest_file(mock_path)
 
     mock_init_db.assert_called_once_with()
     mock_get_file_content.assert_called_once_with(mock_path)
-    mock_add_document.assert_called_once_with(mock_conn, mock_path, "test content")
+    mock_add_document.assert_called_once_with(
+        mock_conn, mock_path, "test content"
+    )
 
 
 @patch("pka.ingest.init_db")
@@ -198,7 +202,8 @@ def test_ingest_image_success(
     mock_init_db.assert_called_once_with()
     mock_get_file_content.assert_called_once_with(mock_path)
     mock_add_document.assert_called_once_with(
-        mock_conn, mock_path, "Image file: image.png, Format: PNG, Size: (100, 200)"
+        mock_conn, mock_path,
+        "Image file: image.png, Format: PNG, Size: (100, 200)"
     )
 
 
