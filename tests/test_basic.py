@@ -1,13 +1,13 @@
-from pathlib import Path
 import sys
+from pathlib import Path
 
-
-sys.path.append(str(Path(__file__).resolve().parents[1]))
+from cryptography.fernet import Fernet
 
 from pka.ingest import ingest_file
 from pka.query import query_documents
 from pka import summary, qa, db
-from cryptography.fernet import Fernet
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 
 def test_ingest_and_search(tmp_path: Path, monkeypatch):
