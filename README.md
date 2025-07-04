@@ -1,0 +1,56 @@
+# Personal Knowledge Assistant
+
+The Personal Knowledge Assistant (PKA) is a self-hosted tool for ingesting, querying and summarizing documents using a local large language model (LLM). A minimal web interface is provided alongside a command line interface.
+
+## Installation
+
+1. Create and activate a Python virtual environment:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+2. Install the dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+## CLI Usage
+
+The CLI is exposed via `python -m pka.cli`. Run without arguments to see available commands:
+
+```bash
+python -m pka.cli --help
+```
+
+Common commands include:
+
+* `ingest PATH` – ingest a text, PDF or image file into the knowledge base.
+* `search QUERY` – perform a full-text search of ingested documents.
+* `summarize PATH` – summarize a text file using the local LLM.
+* `qa QUESTION` – answer a question using relevant documents.
+* `ask QUESTION` – send a prompt directly to the local LLM.
+* `export DEST` – export the knowledge base to a JSON file.
+* `import SRC` – import a previously exported JSON file.
+
+## Running Tests
+
+Use `pytest` to run the test suite after installing the dependencies:
+
+```bash
+pytest
+```
+
+You can also run the security scan and formatting checks:
+
+```bash
+bandit -r pka
+ruff --fix pka tests web
+black pka tests web
+```
+
+## Additional Documentation
+
+See [docs/changelog.md](docs/changelog.md) for project history and [srs.md](srs.md) for the full software requirements specification.
