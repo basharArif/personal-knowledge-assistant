@@ -44,12 +44,16 @@ def ingest():
         return redirect(request.url)
     if file:
         filename = secure_filename(file.filename or "")
-
+        filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+        file.save(filepath)
+        try:
+            ingest_file(Path(filepath))
+            flash(f"File {filename} ingested successfully!")
         except Exception as e:
             flash(f"Error ingesting file {filename}: {e}")
             print(f"Error ingesting file: {e}")
         finally:
-            os.remove(filepath)
+            os.remove(filepath)  # Clean up the temporary file
     return redirect(url_for("index"))
 
 
@@ -100,7 +104,7 @@ def generate():
     query = request.form.get("query")  # Optional query
     try:
         generated_content = generate_content(prompt, query=query, model=current_llm_model)
-
+        flash(f"Generated Content: {generated_content}")
     except Exception as e:
         flash(f"Error generating content: {e}")
         print(f"Error generating content: {e}")
@@ -111,7 +115,10 @@ def generate():
 def export():
     try:
         conn = init_db()
-
+        export_path = os.path.join(app.config["UPLOAD_FOLDER"], "knowledge_export.json")
+        export_db(conn, Path(export_path))
+        flash("Database exported successfully!")
+        return send_file(export_path, as_attachment=True, download_name="knowledge_export.json")
     except Exception as e:
         flash(f"Error exporting database: {e}")
         print(f"Error exporting database: {e}")
@@ -129,7 +136,12 @@ def import_db_route():
         return redirect(request.url)
     if file:
         filename = secure_filename(file.filename or "")
-
+        filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+        file.save(filepath)
+        try:
+            conn = init_db()
+            import_db(conn, Path(filepath))
+            flash(f"Database imported successfully from {filename}!")
         except Exception as e:
             flash(f"Error importing database from {filename}: {e}")
             print(f"Error importing database: {e}")
@@ -138,3 +150,5 @@ def import_db_route():
     return redirect(url_for("index"))
 
 
+if __name__ == "__main__":
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
