@@ -13,6 +13,7 @@
     *   `pka/qa.py`: Improved error handling for database and LLM errors. Line length issues addressed.
     *   `pka/summary.py`: Improved error handling for file reading and LLM errors. Line length issues addressed.
     *   `pka/exceptions.py`: Blank line formatting adjusted. Persistent `W292` issue.
+    *   `pka/generate.py`: New module added for content generation.
     *   `tests/test_basic.py`: Updated to reflect changes in `pka/ingest.py` and `pka/db.py`. Line length issues addressed.
     *   `tests/test_crypto.py`: Updated to use a dynamically generated Fernet key for encryption tests. Line length issues addressed.
     *   `tests/test_db.py`: Updated to use `tmp_path` fixture for file operations and adjusted regex patterns. Line length issues addressed.
@@ -20,8 +21,9 @@
     *   `tests/test_llm.py`: Updated regex patterns for error messages. Line length issues addressed.
     *   `tests/test_qa.py`: Updated regex patterns for error messages. Line length issues addressed.
     *   `tests/test_query.py`: Updated regex patterns for error messages. Line length issues addressed.
+    *   `tests/test_generate.py`: New test module added for content generation.
 
-## Plan for Tomorrow (Phase 2 - Content Generation):
+## Plan for Tomorrow (Phase 3 - User Interface):
 
-1.  **Begin Phase 2: Content Generation**:
-    *   Start implementing the "Content Generation" feature as outlined in `srs.md`. This will involve designing the function(s) for generating new content from existing knowledge, writing unit tests, and integrating it into the system.
+1.  **Begin Phase 3: User Interface**:
+    *   Start implementing the user interface as outlined in `srs.md`. This will involve designing the UI, integrating existing functionalities, and ensuring a user-friendly experience.

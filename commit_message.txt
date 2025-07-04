@@ -1,6 +1,6 @@
-feat: Address flake8 issues and fix ingest tests
+feat: Implement content generation feature
 
-This commit addresses the flake8 linting issues related to line length and blank lines.
-It also fixes the failing ingest tests by adjusting the regex patterns in pytest.raises.
-
-Note: A persistent W292 (no newline at end of file) flake8 warning remains in pka/exceptions.py despite attempts to fix it. This is considered a minor stylistic issue and does not affect functionality or test results.
+This commit introduces the content generation feature, including:
+- A new `pka/generate.py` module with the `generate_content` function.
+- Unit tests for the content generation feature in `tests/test_generate.py`.
+- Updates to `session_notes.md` to reflect the current status and next steps.
