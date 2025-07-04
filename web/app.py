@@ -1,7 +1,6 @@
 import os
-from flask import (
-    Flask, render_template, request, redirect, url_for, flash, send_file
-)
+from pathlib import Path
+from flask import Flask, render_template, request, redirect, url_for, flash, send_file
 
 from werkzeug.utils import secure_filename
 
@@ -44,11 +43,11 @@ def ingest():
         flash('No selected file')
         return redirect(request.url)
     if file:
-        filename = secure_filename(file.filename)
+        filename = secure_filename(file.filename or "")
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
         try:
-            ingest_file(filepath)
+            ingest_file(Path(filepath))
             flash(f'File {filename} ingested successfully!')
         except Exception as e:
             flash(f'Error ingesting file {filename}: {e}')
@@ -66,8 +65,7 @@ def query():
         if results:
             flash('Query Results:')
             for doc in results:
-                flash(f'Path: {doc["path"]}\n'
-                      f'Content: {doc["content"]}')
+                flash(f'Path: {doc["path"]}\n' f'Content: {doc["content"]}')
         else:
             flash('No documents found for your query.')
     except Exception as e:
@@ -105,8 +103,7 @@ def generate():
     prompt = request.form['prompt']
     query = request.form.get('query')  # Optional query
     try:
-        generated_content = generate_content(prompt, query=query,
-                                             model=current_llm_model)
+        generated_content = generate_content(prompt, query=query, model=current_llm_model)
         flash(f'Generated Content: {generated_content}')
     except Exception as e:
         flash(f'Error generating content: {e}')
@@ -118,12 +115,10 @@ def generate():
 def export():
     try:
         conn = init_db()
-        export_path = os.path.join(app.config['UPLOAD_FOLDER'],
-                                   'knowledge_export.json')
-        export_db(conn, export_path)
+        export_path = os.path.join(app.config['UPLOAD_FOLDER'], 'knowledge_export.json')
+        export_db(conn, Path(export_path))
         flash('Database exported successfully!')
-        return send_file(export_path, as_attachment=True,
-                         download_name='knowledge_export.json')
+        return send_file(export_path, as_attachment=True, download_name='knowledge_export.json')
     except Exception as e:
         flash(f'Error exporting database: {e}')
         print(f"Error exporting database: {e}")
@@ -140,12 +135,12 @@ def import_db_route():
         flash('No selected file')
         return redirect(request.url)
     if file:
-        filename = secure_filename(file.filename)
+        filename = secure_filename(file.filename or "")
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
         file.save(filepath)
         try:
             conn = init_db()
-            import_db(conn, filepath)
+            import_db(conn, Path(filepath))
             flash(f'Database imported successfully from {filename}!')
         except Exception as e:
             flash(f'Error importing database from {filename}: {e}')

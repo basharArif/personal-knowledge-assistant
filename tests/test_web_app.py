@@ -23,20 +23,14 @@ def client():
 @patch('web.app.ingest_file')
 def test_ingest_route_success(mock_ingest_file, client):
     data = {'file': (BytesIO(b"test content"), 'test.txt')}
-    response = client.post(
-        '/ingest',
-        data=data,
-        content_type='multipart/form-data')
+    response = client.post('/ingest', data=data, content_type='multipart/form-data')
     assert response.status_code == 302  # Redirect
     mock_ingest_file.assert_called_once()
 
 
 @patch('web.app.ingest_file')
 def test_ingest_route_no_file(mock_ingest_file, client):
-    response = client.post(
-        '/ingest',
-        data={},
-        content_type='multipart/form-data')
+    response = client.post('/ingest', data={}, content_type='multipart/form-data')
     assert response.status_code == 302
     mock_ingest_file.assert_not_called()
 
@@ -44,18 +38,14 @@ def test_ingest_route_no_file(mock_ingest_file, client):
 @patch('web.app.ingest_file', side_effect=Exception("Ingestion error"))
 def test_ingest_route_error(mock_ingest_file, client):
     data = {'file': (BytesIO(b"test content"), 'test.txt')}
-    response = client.post(
-        '/ingest',
-        data=data,
-        content_type='multipart/form-data')
+    response = client.post('/ingest', data=data, content_type='multipart/form-data')
     assert response.status_code == 302
     mock_ingest_file.assert_called_once()
 
 
 @patch('web.app.query_documents')
 def test_query_route_success(mock_query_documents, client):
-    mock_query_documents.return_value = [
-        {'path': 'doc1.txt', 'content': 'test content'}]
+    mock_query_documents.return_value = [{'path': 'doc1.txt', 'content': 'test content'}]
     response = client.post('/query', data={'query': 'test query'})
     assert response.status_code == 302
     mock_query_documents.assert_called_once_with('test query')
@@ -71,8 +61,7 @@ def test_query_route_error(mock_query_documents, client):
 @patch('web.app.summarize_text')
 def test_summarize_route_success(mock_summarize_text, client):
     mock_summarize_text.return_value = "Summary of text."
-    response = client.post(
-        '/summarize', data={'text_to_summarize': 'some text'})
+    response = client.post('/summarize', data={'text_to_summarize': 'some text'})
     assert response.status_code == 302
     mock_summarize_text.assert_called_once_with('some text', model='llama2')
 
@@ -102,27 +91,22 @@ def test_generate_route_success(mock_generate_content, client):
     mock_generate_content.return_value = "Generated content."
     response = client.post('/generate', data={'prompt': 'write something'})
     assert response.status_code == 302
-    mock_generate_content.assert_called_once_with('write something', query=None,
-                                                  model='llama2')
+    mock_generate_content.assert_called_once_with('write something', query=None, model='llama2')
 
 
 @patch('web.app.generate_content')
 def test_generate_route_with_query_success(mock_generate_content, client):
     mock_generate_content.return_value = "Generated content with query."
-    response = client.post('/generate', data={'prompt': 'write something',
-                                            'query': 'some data'})
+    response = client.post('/generate', data={'prompt': 'write something', 'query': 'some data'})
     assert response.status_code == 302
-    mock_generate_content.assert_called_once_with('write something',
-                                                  query='some data',
-                                                  model='llama2')
+    mock_generate_content.assert_called_once_with('write something', query='some data', model='llama2')
 
 
 @patch('web.app.generate_content', side_effect=Exception("Generate error"))
 def test_generate_route_error(mock_generate_content, client):
     response = client.post('/generate', data={'prompt': 'write something'})
     assert response.status_code == 302
-    mock_generate_content.assert_called_once_with('write something', query=None,
-                                                  model='llama2')
+    mock_generate_content.assert_called_once_with('write something', query=None, model='llama2')
 
 
 def test_settings_route_success(client):
@@ -131,7 +115,8 @@ def test_settings_route_success(client):
     # You might want to check the flashed message or the global variable if accessible
 
 
-@pytest.fixture
+@patch('web.app.export_db')
+@patch('web.app.init_db')
 def test_export_route_success(mock_init_db, mock_export_db, client):
     mock_conn = MagicMock()
     mock_init_db.return_value = mock_conn
@@ -158,8 +143,7 @@ def test_import_route_success(mock_init_db, mock_import_db, client):
     mock_conn = MagicMock()
     mock_init_db.return_value = mock_conn
     data = {'file': (BytesIO(b"{}"), 'import.json')}
-    response = client.post('/import', data=data,
-                            content_type='multipart/form-data')
+    response = client.post('/import', data=data, content_type='multipart/form-data')
     assert response.status_code == 302
     mock_init_db.assert_called_once()
     mock_import_db.assert_called_once()
@@ -171,8 +155,7 @@ def test_import_route_error(mock_init_db, mock_import_db, client):
     mock_conn = MagicMock()
     mock_init_db.return_value = mock_conn
     data = {'file': (BytesIO(b"{}"), 'import.json')}
-    response = client.post('/import', data=data,
-                            content_type='multipart/form-data')
+    response = client.post('/import', data=data, content_type='multipart/form-data')
     assert response.status_code == 302
     mock_init_db.assert_called_once()
     mock_import_db.assert_called_once()
