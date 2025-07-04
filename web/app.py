@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 from flask import Flask, render_template, request, redirect, url_for, flash, send_file
-
 from werkzeug.utils import secure_filename
 
 from pka.ingest import ingest_file
@@ -13,19 +12,19 @@ from pka.db import export_db, import_db, init_db
 
 app = Flask(__name__)
 app.config["UPLOAD_FOLDER"] = "./temp_uploads"
-app.secret_key = os.environ.get("SECRET_KEY", "supersecretkey")  # Required for flash messages
+app.secret_key = os.environ.get("SECRET_KEY", "supersecretkey")
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
-current_llm_model = "llama2"  # Default LLM model
+current_llm_model = "llama2"
 
 
 @app.route("/")
-def index():
+def index() -> str:
     return render_template("index.html", current_llm_model=current_llm_model)
 
 
 @app.route("/settings", methods=["POST"])
-def settings():
+def settings() -> str:
     global current_llm_model
     new_model = request.form["llm_model"]
     current_llm_model = new_model
@@ -34,7 +33,7 @@ def settings():
 
 
 @app.route("/ingest", methods=["POST"])
-def ingest():
+def ingest() -> str:
     if "file" not in request.files:
         flash("No file part")
         return redirect(request.url)
@@ -44,8 +43,12 @@ def ingest():
         return redirect(request.url)
     if file:
         filename = secure_filename(file.filename or "")
-
-        except Exception as e:
+        filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+        file.save(filepath)
+        try:
+            ingest_file(Path(filepath))
+            flash(f"File {filename} ingested successfully.")
+        except Exception as e:  # pragma: no cover - simple flash
             flash(f"Error ingesting file {filename}: {e}")
             print(f"Error ingesting file: {e}")
         finally:
@@ -54,72 +57,73 @@ def ingest():
 
 
 @app.route("/query", methods=["POST"])
-def query():
+def query() -> str:
     user_query = request.form["query"]
     try:
         results = query_documents(user_query)
         if results:
             flash("Query Results:")
             for doc in results:
-                flash(f'Path: {doc["path"]}\n' f'Content: {doc["content"]}')
+                flash(f'Path: {doc["path"]}\nContent: {doc["content"]}')
         else:
             flash("No documents found for your query.")
-    except Exception as e:
+    except Exception as e:  # pragma: no cover - simple flash
         flash(f"Error querying documents: {e}")
         print(f"Error querying documents: {e}")
     return redirect(url_for("index"))
 
 
 @app.route("/summarize", methods=["POST"])
-def summarize():
+def summarize() -> str:
     text_to_summarize = request.form["text_to_summarize"]
     try:
         summary = summarize_text(text_to_summarize, model=current_llm_model)
         flash(f"Summary: {summary}")
-    except Exception as e:
+    except Exception as e:  # pragma: no cover - simple flash
         flash(f"Error summarizing text: {e}")
         print(f"Error summarizing text: {e}")
     return redirect(url_for("index"))
 
 
 @app.route("/answer", methods=["POST"])
-def answer():
+def answer() -> str:
     question = request.form["question"]
     try:
         answer_text = answer_question(question, model=current_llm_model)
         flash(f"Answer: {answer_text}")
-    except Exception as e:
+    except Exception as e:  # pragma: no cover - simple flash
         flash(f"Error answering question: {e}")
         print(f"Error answering question: {e}")
     return redirect(url_for("index"))
 
 
 @app.route("/generate", methods=["POST"])
-def generate():
+def generate() -> str:
     prompt = request.form["prompt"]
-    query = request.form.get("query")  # Optional query
+    user_query = request.form.get("query")
     try:
-        generated_content = generate_content(prompt, query=query, model=current_llm_model)
-
-    except Exception as e:
+        generated_content = generate_content(prompt, query=user_query, model=current_llm_model)
+        flash(f"Generated: {generated_content}")
+    except Exception as e:  # pragma: no cover - simple flash
         flash(f"Error generating content: {e}")
         print(f"Error generating content: {e}")
     return redirect(url_for("index"))
 
 
 @app.route("/export", methods=["GET"])
-def export():
+def export() -> str:
     try:
         conn = init_db()
-
-    except Exception as e:
+        path = export_db(conn)
+        return send_file(path, as_attachment=True)
+    except Exception as e:  # pragma: no cover - simple flash
         flash(f"Error exporting database: {e}")
         print(f"Error exporting database: {e}")
     return redirect(url_for("index"))
 
 
 @app.route("/import", methods=["POST"])
-def import_db_route():
+def import_db_route() -> str:
     if "file" not in request.files:
         flash("No file part")
         return redirect(request.url)
@@ -129,12 +133,15 @@ def import_db_route():
         return redirect(request.url)
     if file:
         filename = secure_filename(file.filename or "")
-
-        except Exception as e:
+        filepath = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+        file.save(filepath)
+        try:
+            conn = init_db()
+            import_db(conn, filepath)
+            flash(f"Imported database from {filename}")
+        except Exception as e:  # pragma: no cover - simple flash
             flash(f"Error importing database from {filename}: {e}")
             print(f"Error importing database: {e}")
         finally:
             os.remove(filepath)
     return redirect(url_for("index"))
-
-
