@@ -11,3 +11,24 @@ addopts = "-vv"
 python_version = "3.12"
 check_untyped_defs = true
 ignore_missing_imports = true
+
+[project]
+name = "pka"
+version = "0.1.0"
+description = "Personal Knowledge Assistant"
+requires-python = ">=3.12"
+dependencies = [
+    "click",
+    "requests",
+    "cryptography",
+    "PyPDF2",
+    "Pillow",
+    "Flask",
+]
+
+[project.scripts]
+pka = "pka.cli:cli"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["pka*", "web*"]
