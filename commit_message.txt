@@ -1,6 +1,7 @@
-feat: Implement content generation feature
+feat: Scaffold basic Flask web UI
 
-This commit introduces the content generation feature, including:
-- A new `pka/generate.py` module with the `generate_content` function.
-- Unit tests for the content generation feature in `tests/test_generate.py`.
-- Updates to `session_notes.md` to reflect the current status and next steps.
+This commit sets up the initial Flask web application structure, including:
+- Creation of `web/` directory with `app.py`, `templates/`, and `static/css/`.
+- Basic Flask app serving `index.html`.
+- Simple `index.html` and `style.css` files.
+- Updates to `session_notes.md` to reflect the UI scaffolding.

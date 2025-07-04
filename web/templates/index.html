@@ -9,5 +9,86 @@
 <body>
     <h1>Welcome to your Personal Knowledge Assistant!</h1>
     <p>This is the beginning of your UI.</p>
+
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <ul class="flashes">
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <h2>Ingest Document</h2>
+    <form action="/ingest" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button type="submit">Upload and Ingest</button>
+    </form>
+
+    <h2>Query Documents</h2>
+    <form action="/query" method="post">
+        <input type="text" name="query" placeholder="Enter your query" required>
+        <button type="submit">Search</button>
+    </form>
+    <div id="query-results">
+        <!-- Query results will be displayed here -->
+    </div>
+
+    <h2>Summarize Text</h2>
+    <form action="/summarize" method="post">
+        <textarea name="text_to_summarize" placeholder="Enter text to summarize" rows="10" cols="50" required></textarea><br>
+        <button type="submit">Summarize</button>
+    </form>
+    <div id="summary-results">
+        <!-- Summary results will be displayed here -->
+    </div>
+
+    <h2>Ask a Question</h2>
+    <form action="/answer" method="post">
+        <input type="text" name="question" placeholder="Ask your question" required>
+        <button type="submit">Get Answer</button>
+    </form>
+    <div id="answer-results">
+        <!-- Answer results will be displayed here -->
+    </div>
+
+    <h2>Generate Content</h2>
+    <form action="/generate" method="post">
+        <textarea name="prompt" placeholder="Enter your prompt for content generation" rows="10" cols="50" required></textarea><br>
+        <input type="text" name="query" placeholder="Optional: Query for relevant documents"><br>
+        <button type="submit">Generate</button>
+    </form>
+    <div id="generated-content-results">
+        <!-- Generated content will be displayed here -->
+    </div>
+
+    <h2>Settings</h2>
+    <form action="/settings" method="post">
+        <label for="llm_model">Select LLM Model:</label>
+        <select name="llm_model" id="llm_model">
+            <option value="llama2">llama2</option>
+            <option value="gemma">gemma</option>
+            <!-- Add more models as needed -->
+        </select><br>
+        <button type="submit">Save Settings</button>
+    </form>
+    <div id="settings-messages">
+        <!-- Settings messages will be displayed here -->
+    </div>
+
+    <h2>Data Management</h2>
+    <h3>Export Database</h3>
+    <form action="/export" method="get">
+        <button type="submit">Export DB</button>
+    </form>
+
+    <h3>Import Database</h3>
+    <form action="/import" method="post" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button type="submit">Import DB</button>
+    </form>
 </body>
 </html>

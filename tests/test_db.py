@@ -23,9 +23,15 @@ class TestDatabaseFunctions:
         """Test database initialization."""
         # init_db is called in setup_method, so just verify tables exist
         cursor = self.conn.cursor()
-        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='documents';")
+        cursor.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND "
+            "name='documents';"
+        )
         assert cursor.fetchone() is not None
-        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='doc_index';")
+        cursor.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND "
+            "name='doc_index';"
+        )
         assert cursor.fetchone() is not None
 
     def test_add_document(self, mock_encrypt, mock_decrypt):
