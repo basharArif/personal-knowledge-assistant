@@ -2,6 +2,8 @@
 
 The Personal Knowledge Assistant (PKA) is a self-hosted tool for ingesting, querying and summarizing documents using a local large language model (LLM). A minimal web interface is provided alongside a command line interface.
 
+This project requires **Python 3.11** or newer.
+
 ## Installation
 
 1. Create and activate a Python virtual environment:

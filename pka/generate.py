@@ -11,9 +11,7 @@ from .exceptions import PKALLMError, PKADatabaseError
 logger = logging.getLogger(__name__)
 
 
-def generate_content(
-    prompt: str, query: str | None = None, model: str = "llama2"
-) -> str:
+def generate_content(prompt: str, query: str | None = None, model: str = "llama2") -> str:
     """Generates new content based on a prompt and optionally retrieved
     documents.
 
@@ -39,20 +37,12 @@ def generate_content(
             if documents:
                 context = "\n\nRelevant Documents:\n"
                 for i, doc in enumerate(documents):
-                    context += (
-                        f"[Doc{i+1}: {doc["path"]}]\n{doc["content"]}\n\n"
-                    )
+                    context += f"[Doc{i+1}: {doc['path']}]\n{doc['content']}\n\n"
         except PKADatabaseError as e:
-            logger.error(
-                "Failed to retrieve documents for content generation: "
-                f"{e}"
-            )
+            logger.error("Failed to retrieve documents for content generation: " f"{e}")
             raise
 
-    full_prompt = (
-        f"{context}Generate content based on the following request:\n\n"
-        f"{prompt}"
-    )
+    full_prompt = f"{context}Generate content based on the following request:\n\n" f"{prompt}"
 
     try:
         generated_text = ask_llm(full_prompt, model=model)
