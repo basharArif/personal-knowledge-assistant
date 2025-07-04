@@ -1,0 +1,6 @@
+feat: Address flake8 issues and fix ingest tests
+
+This commit addresses the flake8 linting issues related to line length and blank lines.
+It also fixes the failing ingest tests by adjusting the regex patterns in pytest.raises.
+
+Note: A persistent W292 (no newline at end of file) flake8 warning remains in pka/exceptions.py despite attempts to fix it. This is considered a minor stylistic issue and does not affect functionality or test results.

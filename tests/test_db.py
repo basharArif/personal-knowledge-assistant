@@ -61,9 +61,7 @@ class TestDatabaseFunctions:
         results = search(self.conn, "banana")
         assert len(results) == 2
         assert {"path": "doc1.txt", "content": "apple banana orange"} in results
-        assert {
-            "path": "doc2.txt", "content": "banana grape pineapple"
-        } in results
+        assert {"path": "doc2.txt", "content": "banana grape pineapple"} in results
 
         results = search(self.conn, "kiwi", limit=1)
         assert len(results) == 1
