@@ -33,9 +33,7 @@ def test_summarize_document(mock_read_text, mock_ask_llm):
     summary = summarize_document(mock_path, model=model)
 
     mock_path.read_text.assert_called_once_with(encoding="utf-8")
-    expected_prompt = (
-        f"Summarize the following text:\n\n{mock_read_text.return_value}"
-    )
+    expected_prompt = f"Summarize the following text:\n\n{mock_read_text.return_value}"
     mock_ask_llm.assert_called_once_with(expected_prompt, model=model)
     assert summary == "Document summary."
 
@@ -59,9 +57,7 @@ def test_summarize_document_read_error(mock_ask_llm):
     mock_path = MagicMock(spec=Path)
     mock_path.read_text.side_effect = OSError("File not found")
 
-    with pytest.raises(
-        PKAFileError, match=r"Failed to read file .* for summarization."
-    ):
+    with pytest.raises(PKAFileError, match=r"Failed to read file .* for summarization."):
         summarize_document(mock_path)
 
     mock_path.read_text.assert_called_once_with(encoding="utf-8")
