@@ -49,9 +49,7 @@ def test_generate_content_with_query(mock_query_documents, mock_ask_llm):
 
 @patch("pka.generate.ask_llm")
 @patch("pka.generate.query_documents")
-def test_generate_content_query_no_results(
-    mock_query_documents, mock_ask_llm
-):
+def test_generate_content_query_no_results(mock_query_documents, mock_ask_llm):
     """Test content generation with a query but no documents found."""
     mock_query_documents.return_value = []
     mock_ask_llm.return_value = "Generated content without documents."
@@ -61,9 +59,7 @@ def test_generate_content_query_no_results(
     generated_text = generate_content(prompt, query=query)
 
     mock_query_documents.assert_called_once_with(query)
-    expected_full_prompt = (
-        "Generate content based on the following request:\n\nExplain a concept."
-    )
+    expected_full_prompt = "Generate content based on the following request:\n\nExplain a concept."
     mock_ask_llm.assert_called_once_with(expected_full_prompt, model="llama2")
     assert generated_text == "Generated content without documents."
 
