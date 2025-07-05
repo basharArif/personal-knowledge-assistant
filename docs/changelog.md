@@ -12,3 +12,4 @@
 
 - Added edge case tests for `_get_file_content` handling text and PDF files
 - Improved PDF parsing to skip pages without text and added tests for invalid UTF-8 and image OCR edge cases
+- Added test ensuring `ask_llm` handles `json.JSONDecodeError` responses
