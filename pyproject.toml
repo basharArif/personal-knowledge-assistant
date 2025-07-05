@@ -23,6 +23,7 @@ dependencies = [
     "cryptography",
     "PyPDF2",
     "Pillow",
+    "pytesseract",
     "Flask",
 ]
 

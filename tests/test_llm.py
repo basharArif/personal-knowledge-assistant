@@ -3,7 +3,8 @@ import json
 import pytest
 import requests
 
-from pka.llm import ask_llm, OLLAMA_URL
+from pka.llm import ask_llm
+from pka.config import OLLAMA_URL
 from pka.exceptions import PKALLMError
 
 

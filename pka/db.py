@@ -7,15 +7,15 @@ import sqlite3
 import json
 
 from .crypto import encrypt, decrypt
-
-DB_PATH = Path.home() / ".pka" / "knowledge.db"
+from .config import DB_PATH
 
 
 def init_db(db_path: Path | str | None = None) -> sqlite3.Connection:
     """Initialize the SQLite database with FTS5 table.
 
     Args:
-        db_path: Location of the SQLite database.
+        db_path: Location of the SQLite database. If ``None``, the path from
+            :data:`pka.config.DB_PATH` is used.
 
     Returns:
         A connection object ready for use.
@@ -34,9 +34,7 @@ def init_db(db_path: Path | str | None = None) -> sqlite3.Connection:
         );
         """
     )
-    conn.execute(
-        "CREATE VIRTUAL TABLE IF NOT EXISTS doc_index USING fts5(content)"
-    )
+    conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS doc_index USING fts5(content)")
     conn.commit()
     return conn
 
@@ -56,9 +54,7 @@ def add_document(conn: sqlite3.Connection, path: Path, content: str) -> None:
     conn.commit()
 
 
-def search(
-    conn: sqlite3.Connection, query: str, limit: int = 5
-) -> list[dict[str, str]]:
+def search(conn: sqlite3.Connection, query: str, limit: int = 5) -> list[dict[str, str]]:
     """Search indexed documents using FTS5."""
     cur = conn.execute(
         """
@@ -77,10 +73,7 @@ def search(
 def export_db(conn: sqlite3.Connection, export_path: Path) -> None:
     """Export the database contents to ``export_path`` in JSON format."""
     rows = conn.execute("SELECT path, content FROM documents").fetchall()
-    data = [
-        {"path": row[0], "content": row[1]}
-        for row in rows
-    ]
+    data = [{"path": row[0], "content": row[1]} for row in rows]
     export_path.write_text(json.dumps(data), encoding="utf-8")
 
 
