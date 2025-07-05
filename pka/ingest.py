@@ -24,7 +24,7 @@ def _get_file_content(path: Path) -> str:
         try:
             with open(path, "rb") as f:
                 reader = PyPDF2.PdfReader(f)
-                content = "".join([page.extract_text() for page in reader.pages])
+                content = "".join(filter(None, (page.extract_text() for page in reader.pages)))
             return content
         except Exception as e:
             raise PKAFileError(f"Failed to read PDF file {path}: {e}") from e
@@ -43,7 +43,7 @@ def _get_file_content(path: Path) -> str:
     else:
         try:
             return path.read_text(encoding="utf-8")
-        except OSError as e:
+        except (OSError, UnicodeDecodeError) as e:
             raise PKAFileError(f"Failed to read text file {path}: {e}") from e
 
 
