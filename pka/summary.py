@@ -21,7 +21,5 @@ def summarize_document(path: Path, model: str = "llama2") -> str:
         content = path.read_text(encoding="utf-8")
     except OSError as e:
         logger.error(f"Failed to read file {path} for summarization: {e}")
-        raise PKAFileError(
-            f"Failed to read file {path} for summarization."
-        ) from e
+        raise PKAFileError(f"Failed to read file {path} for summarization.") from e
     return summarize_text(content, model=model)

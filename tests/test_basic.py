@@ -20,9 +20,7 @@ def test_ingest_and_search(tmp_path: Path, monkeypatch):
 
 
 def test_summarize(monkeypatch):
-    monkeypatch.setattr(
-        summary, "ask_llm", lambda prompt, model="llama2": "sum"
-    )
+    monkeypatch.setattr(summary, "ask_llm", lambda prompt, model="llama2": "sum")
     assert summary.summarize_text("text") == "sum"
 
 
