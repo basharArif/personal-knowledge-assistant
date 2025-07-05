@@ -42,6 +42,7 @@ Common commands include:
 Use `pytest` to run the test suite after installing the dependencies:
 
 ```bash
+pip install -r requirements.txt -r requirements-dev.txt
 pytest
 ```
 
