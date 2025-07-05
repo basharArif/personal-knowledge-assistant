@@ -6,13 +6,14 @@ import requests
 import logging
 
 from .exceptions import PKALLMError
+from .config import OLLAMA_URL
 
 logger = logging.getLogger(__name__)
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-
 
 def ask_llm(prompt: str, model: str = "llama2") -> str:
+    """Send ``prompt`` to the local LLM and return the response."""
+
     try:
         response = requests.post(OLLAMA_URL, json={"model": model, "prompt": prompt, "stream": False}, timeout=60)
         response.raise_for_status()

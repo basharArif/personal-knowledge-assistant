@@ -13,3 +13,5 @@
 - Added edge case tests for `_get_file_content` handling text and PDF files
 - Improved PDF parsing to skip pages without text and added tests for invalid UTF-8 and image OCR edge cases
 - Documented installing requirements before running tests
+- Added `pka.config` module for environment-based configuration of `DB_PATH`
+  and `OLLAMA_URL`, with accompanying tests
