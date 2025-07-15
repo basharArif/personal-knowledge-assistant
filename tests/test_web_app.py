@@ -3,6 +3,8 @@ from io import BytesIO
 from unittest.mock import MagicMock, patch
 from pathlib import Path
 
+os.environ.setdefault("SECRET_KEY", "test-secret")
+
 import pytest
 from flask import get_flashed_messages, session
 
@@ -199,3 +201,13 @@ def test_import_route_error(mock_init_db, mock_import_db, client):
     mock_init_db.assert_called_once()
     mock_import_db.assert_called_once()
     assert get_flashes(client) == ["Error importing database from import.json: Import error"]
+
+
+def test_app_requires_secret_key(monkeypatch):
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    import importlib
+    import sys
+
+    sys.modules.pop("web.app", None)
+    with pytest.raises(RuntimeError):
+        importlib.import_module("web.app")

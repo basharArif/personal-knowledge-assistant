@@ -13,7 +13,12 @@ from pka.db import export_db, import_db, init_db
 
 app = Flask(__name__)
 app.config["UPLOAD_FOLDER"] = "./temp_uploads"
-app.secret_key = os.environ.get("SECRET_KEY", "supersecretkey")  # Required for flash messages
+
+# SECRET_KEY must be provided via the environment for session management
+if "SECRET_KEY" not in os.environ:
+    raise RuntimeError("SECRET_KEY environment variable must be set")
+
+app.secret_key = os.environ["SECRET_KEY"]  # Required for flash messages
 os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
 current_llm_model = "llama2"  # Default LLM model

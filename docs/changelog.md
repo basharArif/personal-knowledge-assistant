@@ -15,3 +15,4 @@
 - Documented installing requirements before running tests
 - Added `pka.config` module for environment-based configuration of `DB_PATH`
   and `OLLAMA_URL`, with accompanying tests
+- Web app now requires the `SECRET_KEY` environment variable on startup
