@@ -36,6 +36,7 @@ Common commands include:
 * `ask QUESTION` – send a prompt directly to the local LLM.
 * `export DEST` – export the knowledge base to a JSON file.
 * `import SRC` – import a previously exported JSON file.
+* `backup` – create a timestamped JSON backup of the knowledge base.
 
 ## Running Tests
 
@@ -52,6 +53,17 @@ You can also run the security scan and formatting checks:
 bandit -r pka
 ruff --fix pka tests web
 black pka tests web
+```
+
+## Automated Backups
+
+Use the ``backup`` command to create a timestamped JSON snapshot. Set
+``PKA_BACKUP_DIR`` and ``PKA_BACKUP_INTERVAL`` to configure the backup
+location and interval. You can automate backups with ``cron`` or the
+``schedule`` library. A simple cron entry might look like:
+
+```cron
+0 2 * * * /path/to/venv/bin/python -m pka.cli backup
 ```
 
 ## Additional Documentation

@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 import json
 
-from pka.db import init_db, add_document, search, export_db, import_db
+from pka.db import init_db, add_document, search, export_db, import_db, backup_db
 
 
 # Mock encrypt and decrypt functions globally for isolated testing
@@ -98,3 +98,9 @@ class TestDatabaseFunctions:
         assert len(results) == 2
         assert ("import_doc1.txt", "encrypted_imported content1") in results
         assert ("import_doc2.txt", "encrypted_imported content2") in results
+
+    def test_backup_db(self, mock_encrypt, mock_decrypt, tmp_path):
+        """Backup creates a timestamped JSON file."""
+        dest = backup_db(self.conn, tmp_path)
+        assert dest.parent == tmp_path
+        assert dest.exists()

@@ -7,7 +7,9 @@ import sqlite3
 import json
 
 from .crypto import encrypt, decrypt
-from .config import DB_PATH
+import datetime
+
+from .config import DB_PATH, BACKUP_DIR
 
 
 def init_db(db_path: Path | str | None = None) -> sqlite3.Connection:
@@ -82,3 +84,24 @@ def import_db(conn: sqlite3.Connection, import_path: Path) -> None:
     records = json.loads(import_path.read_text(encoding="utf-8"))
     for rec in records:
         add_document(conn, Path(rec["path"]), decrypt(rec["content"]))
+
+
+def backup_db(conn: sqlite3.Connection, backup_dir: Path | str | None = None) -> Path:
+    """Create a timestamped JSON backup of the database.
+
+    Args:
+        conn: Active SQLite connection.
+        backup_dir: Directory to store the backup file. Uses
+            :data:`pka.config.BACKUP_DIR` when ``None``.
+
+    Returns:
+        Path to the created backup file.
+    """
+    if backup_dir is None:
+        backup_dir = BACKUP_DIR
+    backup_dir = Path(backup_dir)
+    backup_dir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    dest = backup_dir / f"backup_{ts}.json"
+    export_db(conn, dest)
+    return dest

@@ -147,3 +147,27 @@ def test_import_error(tmp_path):
         result = runner.invoke(cli, ["import", str(src)])
         assert result.exit_code != 0
         assert isinstance(result.exception, Exception)
+
+
+def test_backup_success(tmp_path):
+    runner = CliRunner()
+    with patch("pka.cli.init_db") as mock_init, patch("pka.cli.backup_db") as mock_backup:
+        conn = MagicMock()
+        dest = tmp_path / "b.json"
+        mock_init.return_value = conn
+        mock_backup.return_value = dest
+        result = runner.invoke(cli, ["backup", "--dir", str(tmp_path)])
+        assert result.exit_code == 0
+        mock_init.assert_called_once_with()
+        mock_backup.assert_called_once_with(conn, tmp_path)
+        assert f"Backup created at {dest}" in result.output
+
+
+def test_backup_error(tmp_path):
+    runner = CliRunner()
+    with patch("pka.cli.init_db") as mock_init, patch("pka.cli.backup_db", side_effect=Exception("err")):
+        conn = MagicMock()
+        mock_init.return_value = conn
+        result = runner.invoke(cli, ["backup"])
+        assert result.exit_code != 0
+        assert isinstance(result.exception, Exception)

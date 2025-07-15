@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .ingest import ingest_file
 from .query import query_documents
-from .db import export_db, import_db, init_db
+from .db import export_db, import_db, init_db, backup_db
 from .llm import ask_llm
 from .summary import summarize_document
 from .qa import answer_question
@@ -78,6 +78,15 @@ def import_cmd(src: Path) -> None:
     conn = init_db()
     import_db(conn, src)
     click.echo(f"Imported database from {src}")
+
+
+@cli.command()
+@click.option("--dir", "backup_dir", type=click.Path(path_type=Path), default=None, help="Backup directory")
+def backup(backup_dir: Path | None) -> None:
+    """Backup the knowledge base to a timestamped JSON file."""
+    conn = init_db()
+    dest = backup_db(conn, backup_dir)
+    click.echo(f"Backup created at {dest}")
 
 
 if __name__ == "__main__":
