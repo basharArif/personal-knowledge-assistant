@@ -137,10 +137,15 @@ def test_generate_route_error(mock_generate_content, client):
     assert get_flashes(client) == ["Error generating content: Generate error"]
 
 
-def test_settings_route_success(client):
-    response = client.post("/settings", data={"llm_model": "gemma"})
+@patch("web.app.update_settings")
+def test_settings_route_success(mock_update_settings, client):
+    response = client.post(
+        "/settings",
+        data={"llm_model": "gemma", "db_path": "/tmp/db.sqlite", "backup_enabled": "on"},
+    )
     assert response.status_code == 302
-    assert get_flashes(client) == ["LLM model set to gemma"]
+    mock_update_settings.assert_called_once_with(db_path="/tmp/db.sqlite", backup_enabled=True)
+    assert get_flashes(client) == ["LLM model set to gemma", "Settings updated"]
 
 
 @patch("web.app.export_db")

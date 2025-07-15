@@ -15,3 +15,5 @@
 - Documented installing requirements before running tests
 - Added `pka.config` module for environment-based configuration of `DB_PATH`
   and `OLLAMA_URL`, with accompanying tests
+- Introduced `pka.settings` for persisting DB path and backup options with web
+  UI integration
