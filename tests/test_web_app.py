@@ -199,3 +199,19 @@ def test_import_route_error(mock_init_db, mock_import_db, client):
     mock_init_db.assert_called_once()
     mock_import_db.assert_called_once()
     assert get_flashes(client) == ["Error importing database from import.json: Import error"]
+
+
+@patch("web.app.log_action")
+@patch("web.app.ingest_file")
+def test_ingest_route_logs_history(mock_ingest_file, mock_log_action, client):
+    data = {"file": (BytesIO(b"data"), "doc.txt")}
+    client.post("/ingest", data=data, content_type="multipart/form-data")
+    mock_log_action.assert_called_once_with(None, "ingest", "doc.txt")
+
+
+@patch("web.app.get_recent_actions")
+def test_dashboard_route(mock_get_recent_actions, client):
+    mock_get_recent_actions.return_value = [{"action": "ingest", "details": "a.txt", "timestamp": "t"}]
+    response = client.get("/dashboard")
+    assert response.status_code == 200
+    assert b"ingest" in response.data

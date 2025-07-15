@@ -3,7 +3,15 @@ from pathlib import Path
 import pytest
 import json
 
-from pka.db import init_db, add_document, search, export_db, import_db
+from pka.db import (
+    init_db,
+    add_document,
+    search,
+    export_db,
+    import_db,
+    log_action,
+    get_recent_actions,
+)
 
 
 # Mock encrypt and decrypt functions globally for isolated testing
@@ -98,3 +106,13 @@ class TestDatabaseFunctions:
         assert len(results) == 2
         assert ("import_doc1.txt", "encrypted_imported content1") in results
         assert ("import_doc2.txt", "encrypted_imported content2") in results
+
+    def test_history_logging(self, mock_encrypt, mock_decrypt):
+        """Test logging and retrieving actions."""
+        log_action(self.conn, "ingest", "foo.txt")
+        log_action(self.conn, "query", "search term")
+
+        actions = get_recent_actions(self.conn, limit=2)
+        assert actions[0]["action"] == "query"
+        assert actions[0]["details"] == "search term"
+        assert actions[1]["action"] == "ingest"
