@@ -9,6 +9,7 @@
 - Added CLI commands to export and import the knowledge base
 - Image ingestion now uses OCR for text extraction from images
 - Added Bandit security scanning to development dependencies and CI workflow
+- Added history tracking with a dashboard UI
 
 - Added edge case tests for `_get_file_content` handling text and PDF files
 - Improved PDF parsing to skip pages without text and added tests for invalid UTF-8 and image OCR edge cases
