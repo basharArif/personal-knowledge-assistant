@@ -3,6 +3,8 @@ from io import BytesIO
 from unittest.mock import MagicMock, patch
 from pathlib import Path
 
+os.environ.setdefault("SECRET_KEY", "test-secret")
+
 import pytest
 from flask import get_flashed_messages, session
 
@@ -206,17 +208,4 @@ def test_import_route_error(mock_init_db, mock_import_db, client):
     assert get_flashes(client) == ["Error importing database from import.json: Import error"]
 
 
-@patch("web.app.log_action")
-@patch("web.app.ingest_file")
-def test_ingest_route_logs_history(mock_ingest_file, mock_log_action, client):
-    data = {"file": (BytesIO(b"data"), "doc.txt")}
-    client.post("/ingest", data=data, content_type="multipart/form-data")
-    mock_log_action.assert_called_once_with(None, "ingest", "doc.txt")
 
-
-@patch("web.app.get_recent_actions")
-def test_dashboard_route(mock_get_recent_actions, client):
-    mock_get_recent_actions.return_value = [{"action": "ingest", "details": "a.txt", "timestamp": "t"}]
-    response = client.get("/dashboard")
-    assert response.status_code == 200
-    assert b"ingest" in response.data

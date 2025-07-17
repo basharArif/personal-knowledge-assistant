@@ -37,6 +37,16 @@ Common commands include:
 * `export DEST` – export the knowledge base to a JSON file.
 * `import SRC` – import a previously exported JSON file.
 
+## Running the Web Interface
+
+Set the `SECRET_KEY` environment variable before starting the Flask app. This
+key secures session data and **must** be provided.
+
+```bash
+export SECRET_KEY="$(openssl rand -hex 32)"
+python web/app.py
+```
+
 ## Running Tests
 
 Use `pytest` to run the test suite after installing the dependencies:
