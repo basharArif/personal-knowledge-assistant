@@ -16,4 +16,3 @@
 - Documented installing requirements before running tests
 - Added `pka.config` module for environment-based configuration of `DB_PATH`
   and `OLLAMA_URL`, with accompanying tests
-- Added `types-requests` to development requirements for improved type checking

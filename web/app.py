@@ -9,13 +9,7 @@ from pka.query import query_documents
 from pka.summary import summarize_text
 from pka.qa import answer_question
 from pka.generate import generate_content
-from pka.db import (
-    export_db,
-    import_db,
-    init_db,
-    log_action,
-    get_recent_actions,
-)
+
 
 app = Flask(__name__)
 app.config["UPLOAD_FOLDER"] = "./temp_uploads"
@@ -27,7 +21,8 @@ current_llm_model = "llama2"  # Default LLM model
 
 @app.route("/")
 def index():
-    return render_template("index.html", current_llm_model=current_llm_model)
+    settings = load_settings()
+    return render_template("index.html", current_llm_model=current_llm_model, settings=settings)
 
 
 @app.route("/dashboard")
@@ -41,7 +36,11 @@ def settings():
     global current_llm_model
     new_model = request.form["llm_model"]
     current_llm_model = new_model
+    db_path = request.form.get("db_path")
+    backup_enabled = request.form.get("backup_enabled") == "on"
+    update_settings(db_path=db_path, backup_enabled=backup_enabled)
     flash(f"LLM model set to {current_llm_model}")
+    flash("Settings updated")
     return redirect(url_for("index"))
 
 

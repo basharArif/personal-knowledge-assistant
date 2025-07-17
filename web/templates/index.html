@@ -71,8 +71,11 @@
         <select name="llm_model" id="llm_model">
             <option value="llama2">llama2</option>
             <option value="gemma">gemma</option>
-            <!-- Add more models as needed -->
         </select><br>
+        <label for="db_path">Database Path:</label>
+        <input type="text" name="db_path" id="db_path" value="{{ settings.db_path }}"><br>
+        <label for="backup_enabled">Enable Backups:</label>
+        <input type="checkbox" name="backup_enabled" id="backup_enabled" {% if settings.backup_enabled %}checked{% endif %}><br>
         <button type="submit">Save Settings</button>
     </form>
     <div id="settings-messages">
