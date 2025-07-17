@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from datetime import datetime
 import sqlite3
 import json
 
@@ -11,7 +12,10 @@ from .config import DB_PATH
 
 
 def init_db(db_path: Path | str | None = None) -> sqlite3.Connection:
-    """Initialize the SQLite database with FTS5 table.
+    """Initialize the SQLite database.
+
+    The database includes ``documents`` for ingested files, ``doc_index`` for
+    full-text search and a ``history`` table tracking actions.
 
     Args:
         db_path: Location of the SQLite database. If ``None``, the path from
@@ -31,6 +35,16 @@ def init_db(db_path: Path | str | None = None) -> sqlite3.Connection:
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             path TEXT UNIQUE,
             content TEXT
+        );
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            action TEXT NOT NULL,
+            details TEXT,
+            timestamp TEXT NOT NULL
         );
         """
     )
@@ -82,3 +96,39 @@ def import_db(conn: sqlite3.Connection, import_path: Path) -> None:
     records = json.loads(import_path.read_text(encoding="utf-8"))
     for rec in records:
         add_document(conn, Path(rec["path"]), decrypt(rec["content"]))
+
+
+def log_action(conn: sqlite3.Connection | None, action: str, details: str) -> None:
+    """Record an action in the history table.
+
+    Args:
+        conn: Existing database connection or ``None`` to open a new one.
+        action: Short action label such as ``"ingest"`` or ``"query"``.
+        details: Additional information about the action.
+    """
+    needs_close = conn is None
+    if conn is None:
+        conn = init_db()
+    conn.execute(
+        "INSERT INTO history(action, details, timestamp) VALUES (?, ?, ?)",
+        (action, details, datetime.utcnow().isoformat()),
+    )
+    conn.commit()
+    if needs_close:
+        conn.close()
+
+
+def get_recent_actions(conn: sqlite3.Connection | None, limit: int = 10) -> list[dict[str, str]]:
+    """Retrieve recent actions from the history table."""
+    needs_close = conn is None
+    if conn is None:
+        conn = init_db()
+    cur = conn.execute(
+        "SELECT action, details, timestamp FROM history ORDER BY timestamp DESC LIMIT ?",
+        (limit,),
+    )
+    rows = cur.fetchall()
+    result = [{"action": row[0], "details": row[1], "timestamp": row[2]} for row in rows]
+    if needs_close:
+        conn.close()
+    return result

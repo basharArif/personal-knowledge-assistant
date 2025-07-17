@@ -9,8 +9,7 @@ from pka.query import query_documents
 from pka.summary import summarize_text
 from pka.qa import answer_question
 from pka.generate import generate_content
-from pka.db import export_db, import_db, init_db
-from pka.settings import load_settings, update_settings
+
 
 app = Flask(__name__)
 app.config["UPLOAD_FOLDER"] = "./temp_uploads"
@@ -24,6 +23,12 @@ current_llm_model = "llama2"  # Default LLM model
 def index():
     settings = load_settings()
     return render_template("index.html", current_llm_model=current_llm_model, settings=settings)
+
+
+@app.route("/dashboard")
+def dashboard():
+    actions = get_recent_actions(None, limit=20)
+    return render_template("dashboard.html", actions=actions)
 
 
 @app.route("/settings", methods=["POST"])
@@ -60,6 +65,7 @@ def ingest():
             print(f"Error ingesting file: {e}")
         finally:
             os.remove(filepath)  # Clean up the temporary file
+        log_action(None, "ingest", filename)
     return redirect(url_for("index"))
 
 
@@ -77,6 +83,7 @@ def query():
     except Exception as e:
         flash(f"Error querying documents: {e}")
         print(f"Error querying documents: {e}")
+    log_action(None, "query", user_query)
     return redirect(url_for("index"))
 
 
@@ -89,6 +96,7 @@ def summarize():
     except Exception as e:
         flash(f"Error summarizing text: {e}")
         print(f"Error summarizing text: {e}")
+    log_action(None, "summarize", text_to_summarize)
     return redirect(url_for("index"))
 
 
@@ -101,6 +109,7 @@ def answer():
     except Exception as e:
         flash(f"Error answering question: {e}")
         print(f"Error answering question: {e}")
+    log_action(None, "answer", question)
     return redirect(url_for("index"))
 
 
@@ -114,6 +123,7 @@ def generate():
     except Exception as e:
         flash(f"Error generating content: {e}")
         print(f"Error generating content: {e}")
+    log_action(None, "generate", prompt)
     return redirect(url_for("index"))
 
 
@@ -124,6 +134,7 @@ def export():
         export_path = os.path.join(app.config["UPLOAD_FOLDER"], "knowledge_export.json")
         export_db(conn, Path(export_path))
         flash("Database exported successfully!")
+        log_action(None, "export", export_path)
         return send_file(export_path, as_attachment=True, download_name="knowledge_export.json")
     except Exception as e:
         flash(f"Error exporting database: {e}")
@@ -148,6 +159,7 @@ def import_db_route():
             conn = init_db()
             import_db(conn, Path(filepath))
             flash(f"Database imported successfully from {filename}!")
+            log_action(None, "import", filename)
         except Exception as e:
             flash(f"Error importing database from {filename}: {e}")
             print(f"Error importing database: {e}")
