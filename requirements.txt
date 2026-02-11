@@ -33,7 +33,7 @@ markupsafe==3.0.2
     #   werkzeug
 packaging==25.0
     # via pytesseract
-pillow==11.3.0
+pillow==12.1.1
     # via
     #   -r requirements.in
     #   pytesseract
