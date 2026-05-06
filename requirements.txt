@@ -43,7 +43,7 @@ pypdf2==3.0.1
     # via -r requirements.in
 pytesseract==0.3.13
     # via -r requirements.in
-requests==2.32.4
+requests==2.33.0
     # via -r requirements.in
 types-requests==2.32.4.20250611
     # via -r requirements.in
