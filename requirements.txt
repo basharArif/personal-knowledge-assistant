@@ -8,7 +8,7 @@ blinker==1.9.0
     # via flask
 certifi==2025.6.15
     # via requests
-cffi==1.17.1
+cffi==2.1.1
     # via cryptography
 charset-normalizer==3.4.2
     # via requests
@@ -16,7 +16,7 @@ click==8.2.1
     # via
     #   -r requirements.in
     #   flask
-cryptography==45.0.5
+cryptography==50.0.0
     # via -r requirements.in
 flask==3.1.1
     # via -r requirements.in
